@@ -1,0 +1,45 @@
+{
+  "name": "academic-results-daily-pipeline",
+  "tasks": [
+    {
+      "task_key": "bronze_ingest",
+      "notebook_task": {
+        "notebook_path": "/Repos/<tu_repo>/databricks/notebooks/01_bronze_ingest",
+        "base_parameters": {
+          "source_csv_url": "<csv_url_desde_drive>",
+          "target_table": "main.academic.bronze_results"
+        }
+      }
+    },
+    {
+      "task_key": "silver_clean",
+      "depends_on": [
+        {
+          "task_key": "bronze_ingest"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Repos/<tu_repo>/databricks/notebooks/02_silver_clean",
+        "base_parameters": {
+          "source_table": "main.academic.bronze_results",
+          "target_table": "main.academic.silver_results"
+        }
+      }
+    },
+    {
+      "task_key": "gold_kpis",
+      "depends_on": [
+        {
+          "task_key": "silver_clean"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Repos/<tu_repo>/databricks/notebooks/03_gold_kpis",
+        "base_parameters": {
+          "source_table": "main.academic.silver_results",
+          "target_table": "main.academic.gold_kpis"
+        }
+      }
+    }
+  ]
+}
